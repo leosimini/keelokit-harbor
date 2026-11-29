@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — 2026-11-29
 
 ### Phase 6: Keelokit's ledger
 - **HRB-1: `Convoy:` on the merge, `NO_STORY` in `convoy add`, the story from the ledger.** Only when the
