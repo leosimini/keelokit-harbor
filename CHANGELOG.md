@@ -62,7 +62,7 @@
   A link in main's `.keelokit/bin/` is copied as the file it points to in main's tree, never as a link.
   `HARBOR_LEDGER_SECONDS` is clamped (a finite number above 0, at most 600; else 60). The ledger now runs in its own
   process group, killed whole at the timeout.
-- **With Keelokit's LEDGER-013 (its main, for 0.17.0): the ok reads main's rules, `take` reaches Harbor.** When
+- **With Keelokit's LEDGER-013 (0.17.0): the ok reads main's rules, `take` reaches Harbor.** When
   main's `ledger.py` names `--rules-ref` (its text, as main holds it: no run decides), the ok passes `--rules-ref <main tip>` to both of its checks, so `critical.toml`, the approval,
   the review files, the story files and the corrections all come from main's committed tree: a convoy can no longer
   relax them, or attribute its own commit with a correction row of its own, which closes HRB-3's residual. A check with

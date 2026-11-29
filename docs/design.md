@@ -74,10 +74,10 @@ Harbor depends on Keelokit and copies none of its code. It uses these as interfa
 | `touches`, `critical.toml` | an early hotspot warning, before any code *(phase 2)* |
 | the `Story:` trailer | which story a vessel carries, read from its commits (without the ledger, below) |
 | `ledger.py --json` answering `"schema": 1` *(6)* | the switch for every phase-6 behaviour; any other answer, a timeout, an exit other than 0 or 1, or no `ledger.py`: Harbor behaves as 0.5 |
-| `ledger.py attribution <seal_base>..<head> --json` *(6)* | `convoy add`: `NO_STORY` for a vessel's unattributed commit, and the vessel's story. The contract is in "Phase 6: Keelokit's ledger". Keelokit's main answers it since LEDGER-013 (fc9692f; 0.17.0), with the additive keys `since` and `diffs`, which Harbor ignores; 0.16.0 has no such command: `convoy add` then says `attribution not available` and reads the `Story:` trailers |
-| `ledger.py show <ID> --json`, else the story's `state` in `ledger.py --json` *(6)* | `story take`, `worker register --story`, `wanted take`: `STORY_ON_TRUNK` from `on-trunk` on (HRB-2). Keelokit's main (LEDGER-013) answers `show <ID> --json` (schema 1, the record's `state`), which Harbor asks first; 0.16.0 has `show <ID> [--full]` only, so the facts of `--json` answer; a ledger that can't say is a note, never a refusal |
+| `ledger.py attribution <seal_base>..<head> --json` *(6)* | `convoy add`: `NO_STORY` for a vessel's unattributed commit, and the vessel's story. The contract is in "Phase 6: Keelokit's ledger". Keelokit 0.17.0 answers it (LEDGER-013, fc9692f), with the additive keys `since` and `diffs`, which Harbor ignores; 0.16.0 has no such command: `convoy add` then says `attribution not available` and reads the `Story:` trailers |
+| `ledger.py show <ID> --json`, else the story's `state` in `ledger.py --json` *(6)* | `story take`, `worker register --story`, `wanted take`: `STORY_ON_TRUNK` from `on-trunk` on (HRB-2). Keelokit 0.17.0 (LEDGER-013) answers `show <ID> --json` (schema 1, the record's `state`), which Harbor asks first; 0.16.0 has `show <ID> [--full]` only, so the facts of `--json` answer; a ledger that can't say is a note, never a refusal |
 | `ledger.py check --json` and the stories' `commit` and `state` in `ledger.py --json` *(6)* | HRB-3: the round's `ledger:` lines and a loose move's stories and unattributed commits; the ok's `LEDGER_DIFF`. Keelokit 0.16.0 answers `{"schema": 1, "diffs": [{"level", "code", "detail"}]}` with no story field, and `--json` counts unattributed commits without listing them, so Harbor reads the story of a `DONE_TWICE` from its detail and a loose move's unattributed commits from `check`'s `UNATTRIBUTED` details. At the ok a schema-1 ledger that can't answer is `LEDGER_UNAVAILABLE` (it fails closed). When main's ledger has `check --rules-ref <rev>` (Keelokit LEDGER-013), the ok passes `--rules-ref <main tip>`: every rule file comes from main ("The judge reads main's rules") |
-| `ledger.py take <ID>` *(6)* | the first line of a vessel's prompt (`wanted prompt`). Keelokit's main (LEDGER-013) runs `harbor.py story take <ID>` first when `git config --local harbor.py` names an absolute harbor.py (every SessionStart records this one's) and `harbor.py story take --help` exits 0; the session goes in the environment as `HARBOR_SESSION` (Claude Code's `CLAUDE_CODE_SESSION_ID` handed over), which Harbor reads like `--session`. Harbor's exit 1 (`STORY_TAKEN`, `STORY_ON_TRUNK`) is relayed as one line, exit 1, and `keelokit.story` is not set; for a session not yet registered the take is Harbor's check only (its `worker register --story --request` is the take). Keelokit 0.16.0's `take` only sets `keelokit.story` |
+| `ledger.py take <ID>` *(6)* | the first line of a vessel's prompt (`wanted prompt`). Keelokit 0.17.0 (LEDGER-013) runs `harbor.py story take <ID>` first when `git config --local harbor.py` names an absolute harbor.py (every SessionStart records this one's) and `harbor.py story take --help` exits 0; the session goes in the environment as `HARBOR_SESSION` (Claude Code's `CLAUDE_CODE_SESSION_ID` handed over), which Harbor reads like `--session`. Harbor's exit 1 (`STORY_TAKEN`, `STORY_ON_TRUNK`) is relayed as one line, exit 1, and `keelokit.story` is not set; for a session not yet registered the take is Harbor's check only (its `worker register --story --request` is the take). Keelokit 0.16.0's `take` only sets `keelokit.story` |
 | the `Convoy: <n>` trailer *(6)* | ends each vessel's merge into `convoy/<n>`; the ledger reads from it which convoy sailed a commit (Keelokit 0.15 already reads it) |
 
 Harbor needs **Keelokit 0.12.0** or later: the landing policy, shared seals, the pre-push that lets the
@@ -762,7 +762,7 @@ Read-only: fetches and prints `LOGBOOK.md`, or `convoys/<n>.md`.
 ### `harbor.py` without a slash command
 
 `account set|pause|resume`, `worker register|end`, `seal`, `import-board` are run by the skills.
-*(6, HRB-2)* `story take|release ID [--worker W]` is run by a vessel (on Keelokit's main, LEDGER-013, by
+*(6, HRB-2)* `story take|release ID [--worker W]` is run by a vessel (on Keelokit 0.17.0, LEDGER-013, by
 `ledger.py take` and `take --clear`, with the session in `HARBOR_SESSION`), and by the harbormaster to release a stuck lock ("HRB-2: taking a story is a lock in the logbook").
 `sync --hook` is the entry of every Claude Code hook (§"Fresh reads"); `check --hook` is its SessionStart
 part, never fails the session and prints one to three lines.
@@ -1093,7 +1093,7 @@ Harbor's logbook, never writing it. Harbor adds what makes the two fit; the plan
   prints `harbor: ledger: attribution not available (<why>)` and goes on as 0.5 (the `Story:` trailers). A ledger
   that can't answer must not stop every convoy; HRB-3's ok checks the ledger again before the sail.
 - **The contract with Keelokit's `ledger.py attribution` (LEDGER-013).** Both sides build against this one shape
-  (Keelokit's main answers it since fc9692f, adding `since` and `diffs`, and `--rules-ref <rev>`; Harbor reads
+  (Keelokit 0.17.0 answers it, since fc9692f, adding `since` and `diffs`, and `--rules-ref <rev>`; Harbor reads
   neither, and `convoy add` asks it without `--rules-ref`, from the checkout, where `[ledger]` comes from the
   trunk's committed `state.toml` anyway):
   `python3 .keelokit/bin/ledger.py attribution <a>..<b> --json` exits 0 when it answered, even if some commits are
@@ -1622,7 +1622,7 @@ claimed_by = "acct1/mbp/session_01Ve"  # (6, HRB-2) optional: the vessel session
   the request's fields only (role, story, convoy, title, model, the dispatcher's worker id for
   `--spawned-by`), never from free text: a request can only start what the project already describes.
   *(6, HRB-2)* With Keelokit's ledger, a vessel's prompt starts with the line
-  `python3 .keelokit/bin/ledger.py take <ID>`. On Keelokit's main (LEDGER-013) that line runs `harbor.py story
+  `python3 .keelokit/bin/ledger.py take <ID>`. On Keelokit 0.17.0 (LEDGER-013) that line runs `harbor.py story
   take <ID>` for the new, still unregistered session: Harbor's check only, so a story another worker holds or one
   on the trunk stops the vessel there (`STORY_TAKEN` / `STORY_ON_TRUNK`, exit 1) before it registers. With 0.16.0
   it only sets `keelokit.story`. Its `worker register --story <ID>` is the take in the logbook.
